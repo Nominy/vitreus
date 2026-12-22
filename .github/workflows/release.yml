@@ -78,6 +78,19 @@ jobs:
       - name: Build
         run: cargo build --release --locked --target ${{ matrix.target }}
 
+      # Runners have the Visual C++ runtime installed, so running the exe here
+      # wouldn't reveal that it needs one.
+      - name: No Visual C++ runtime dependency
+        if: matrix.os == 'windows'
+        shell: bash
+        run: |
+          exe="target/${{ matrix.target }}/release/vitreus.exe"
+          test -s "$exe"
+          if grep -aoiE '(vcruntime|msvcp)[0-9]+[a-z0-9_]*\.dll' "$exe"; then
+            echo "::error::vitreus.exe needs the Visual C++ Redistributable (is crt-static set in .cargo/config.toml?)"
+            exit 1
+          fi
+
       - name: nfpm (builds the .deb and .rpm)
         if: matrix.os == 'linux'
         run: |

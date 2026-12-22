@@ -1,0 +1,16 @@
+[target.x86_64-pc-windows-msvc]
+# rust-lld links several times faster than link.exe on large GPUI binaries.
+linker = "rust-lld.exe"
+
+# Link the C runtime into the exe: PCs without the Visual C++ Redistributable
+# have no VCRUNTIME140.dll, and Vitreus wouldn't start there.
+[target.'cfg(all(windows, target_env = "msvc"))']
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[alias]
+# Edit the viewer with Blaze without sharing Cargo's release or test artifacts.
+btest = ["blaze", "test", "--locked", "--run-all", "--bin", "vitreus"]
+bcheck = ["blaze", "check", "--locked", "--bin", "vitreus"]
+# Skip GPUI's debug inspector in this edit loop; assertions in Vitreus stay enabled.
+btest-fast = ["blaze", "test", "--locked", "--run-all", "--bin", "vitreus", "--config", "profile.test.package.gpui.debug-assertions=false"]
+bbuild-fast = ["blaze", "build", "--locked", "--bin", "vitreus", "--config", "profile.dev.package.gpui.debug-assertions=false"]
