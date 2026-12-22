@@ -199,6 +199,14 @@ cd vitreus
 cargo run --release -- path/to/photo.jpg
 ```
 
+On Windows, `cargo btest-fast` runs the viewer's tests with Blaze. All seven
+passed uncached on a journal-backed NTFS checkout with compiler `a5c525786358`.
+Pass a name to run just one, e.g. `cargo btest-fast natural_order_matches_file_managers`.
+This opt-in profile disables debug assertions only in `gpui` to omit its debug
+inspector; Vitreus assertions stay on and dependency optimization stays at level 3.
+Ordinary Cargo, `cargo btest`, and release profiles are unchanged. This test result
+does not establish desktop startup or faster edits than Cargo.
+
 `./install.sh --source` (macOS/Linux) or `.\install.ps1 -FromSource` (Windows)
 builds and installs your checkout.
 

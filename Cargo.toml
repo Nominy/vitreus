@@ -12,7 +12,8 @@ default-run = "vitreus"
 anyhow = "1"
 fast_image_resize = "6"
 futures = "0.3"
-gpui = "0.2.2"
+# Vitreus embeds the Windows manifest and icons together; keep the other GPUI defaults.
+gpui = { version = "0.2.2", default-features = false, features = ["font-kit", "wayland", "x11"] }
 image = "0.25.6"
 jxl-oxide = "0.12"
 kamadak-exif = "0.6"
@@ -46,9 +47,28 @@ libloading = "0.8"
 [build-dependencies]
 embed-resource = "3"
 
+[target.'cfg(all(windows, target_env = "msvc"))'.build-dependencies]
+find-msvc-tools = "0.1"
+
 [profile.release]
 strip = true
 
+[profile.dev]
+debug = "line-tables-only"
+
 # Image decoding is unusably slow unoptimized; keep dev builds snappy.
+# Dependencies carry no debug info: nobody steps into them, and it is most of the link/PDB time.
 [profile.dev.package."*"]
 opt-level = 3
+debug = false
+
+[profile.dev.build-override]
+debug = false
+
+# Release-like local builds that relink quickly: `cargo build --profile fast`.
+[profile.fast]
+inherits = "release"
+incremental = true
+codegen-units = 256
+lto = false
+strip = true

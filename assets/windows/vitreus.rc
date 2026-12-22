@@ -1,3 +1,6 @@
 // 1: app icon (gpui loads id 1 for the window). 2: icon for photo files.
 1 ICON "assets/app/vitreus.ico"
 2 ICON "assets/app/vitreus-file.ico"
+
+// RT_MANIFEST: per-monitor DPI and Common Controls v6 for GPUI.
+1 24 "assets/windows/vitreus.manifest.xml"
